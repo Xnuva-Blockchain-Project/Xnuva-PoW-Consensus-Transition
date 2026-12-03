@@ -9,25 +9,35 @@ namespace xnuva::consensus_pow {
 
 enum class PoWAlgorithm {
     Scrypt,
-    RandomX
+    RandomX,
+    SHA256d
 };
 
 inline constexpr std::optional<PoWAlgorithm> SelectPoWAlgorithm(
-    int height, int activation_height, int seed_epoch_length) noexcept
+    int height, int activation_height, int seed_epoch_length,
+    PoWAlgorithm legacy_algorithm) noexcept
 {
-    if (height < 0) return std::nullopt;
+    if (height < 0 || (legacy_algorithm != PoWAlgorithm::Scrypt &&
+                       legacy_algorithm != PoWAlgorithm::SHA256d)) return std::nullopt;
 
     const int activation = activation_height;
 
-    if (activation == -1) return PoWAlgorithm::Scrypt;
+    if (activation == -1) return legacy_algorithm;
 
     if (activation <= 0 ||
         seed_epoch_length <= 0)
         return std::nullopt;
 
     return height < activation
-        ? PoWAlgorithm::Scrypt
+        ? legacy_algorithm
         : PoWAlgorithm::RandomX;
+}
+
+// Preserve the original three-argument interface and Scrypt behaviour.
+inline constexpr std::optional<PoWAlgorithm> SelectPoWAlgorithm(
+    int height, int activation_height, int seed_epoch_length) noexcept
+{
+    return SelectPoWAlgorithm(height, activation_height, seed_epoch_length, PoWAlgorithm::Scrypt);
 }
 
 inline constexpr std::optional<std::int64_t> RandomXSeedHeight(
