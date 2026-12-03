@@ -1,0 +1,18 @@
+name: Configurable legacy PoW contract
+on:
+  push:
+    branches: [development/configurable-legacy-pow]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transition-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build existing contract with added SHA256d cases
+        run: |
+          cmake -S . -B /tmp/pow-transition -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/pow-transition --parallel 2
+          ctest --test-dir /tmp/pow-transition --output-on-failure --no-tests=error
