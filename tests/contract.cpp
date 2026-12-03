@@ -26,4 +26,11 @@ static_assert(RandomXSeedHeight(39, 32, 7) == 38);
 static_assert(RandomXSeedHeight(std::numeric_limits<int>::max(),
                                std::numeric_limits<int>::max(), 1)
               == std::numeric_limits<int>::max() - 1LL);
+// SHA256d legacy consumers use the same transition, with explicit parameters.
+static_assert(SelectPoWAlgorithm(175168, -1, 0, PoWAlgorithm::SHA256d) == PoWAlgorithm::SHA256d);
+static_assert(SelectPoWAlgorithm(175168, 175169, 2048, PoWAlgorithm::SHA256d) == PoWAlgorithm::SHA256d);
+static_assert(SelectPoWAlgorithm(175169, 175169, 2048, PoWAlgorithm::SHA256d) == PoWAlgorithm::RandomX);
+static_assert(!SelectPoWAlgorithm(175169, 175169, 0, PoWAlgorithm::SHA256d));
+static_assert(!SelectPoWAlgorithm(1, -1, 0, PoWAlgorithm::RandomX));
+static_assert(!SelectPoWAlgorithm(-1, -1, 0, PoWAlgorithm::SHA256d));
 int main() { return 0; }
